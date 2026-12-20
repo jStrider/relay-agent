@@ -85,7 +85,9 @@ Claude Desktop (`claude_desktop_config.json`) or Cursor (`.cursor/mcp.json`):
 
 The phrase comes from `~/.config/relay/phrase` (mode 600). Do not put it in this configuration file, which other users can often read. `RELAY_PHRASE` remains for containers.
 
-Tools: `etat`, `resume`, `metriques(nom, jours)`, `seances(jours)`, `planifier(id, nom, date, blocs, echauffement_s, retour_calme_s, sport, lieu)`, `retirer(id)`, `rafraichir`, `message(texte, titre)`.
+Tools: `etat`, `resume`, `metriques(nom, jours)`, `seances(jours)`, `workout_detail(id)`, `planifier(id, nom, date, blocs, echauffement_s, retour_calme_s, sport, lieu)`, `retirer(id)`, `rafraichir`, `message(texte, titre)`.
+
+`workout_detail` splits a completed workout by step of its matched plan (each interval and recovery with its target), by kilometre and by minute, with pace and heart rate. Pace comes from the watch's GPS route (one point every 5 s); a workout imported without a route, from Strava for example, only has heart rate.
 
 ## Development
 

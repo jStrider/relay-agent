@@ -25,13 +25,14 @@ NOMS_SANTE = {"course": "Course", "velo": "Vélo", "marche": "Marche", "rando": 
 
 
 def apparier(seance: dict, prevues: list) -> None:
-    """Une séance réalisée reçoit l'identifiant et le nom de la séance prévue le même jour, du même sport, la plus proche en heure."""
+    """Une séance réalisée reçoit l'identifiant, le nom et une copie de la séance prévue le même jour, du même sport, la plus proche en heure."""
     debut = str(seance.get("start") or "")
     du_jour = [p for p in prevues if isinstance(p, dict) and str(p.get("date") or "")[:10] == debut[:10]
                and NOMS_SANTE.get(p.get("sport") or "course") == seance.get("name")]
     if du_jour:
         p = min(du_jour, key=lambda p: abs(_heure(str(p.get("date") or "")) - _heure(debut)))
         seance["prevu_id"], seance["prevu_nom"] = p.get("id"), p.get("nom")
+        seance["planned_session"] = p  # copy: the plan leaves prevu.json once purged, the detail still needs it
 
 
 def nom_fichier_seance(nom_blob: str) -> str:

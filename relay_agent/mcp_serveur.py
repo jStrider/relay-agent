@@ -9,6 +9,7 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 
 from . import client, rafraichir, resume, seance, sync
+from .workout_detail import detail
 from .client import Relais
 
 
@@ -68,7 +69,7 @@ def creer(relais: Relais, dest: Path) -> MCPServer:
             return json.dumps({"name": d.get("name"), "units": d.get("units"), "data": points}, ensure_ascii=False)
         return _texte(f)
 
-    @s.tool(description="Séances réalisées sur N jours : résumé de chaque fichier de séance (nom, début, durée, distance, FC, séance prévue appariée).")
+    @s.tool(description="Séances réalisées sur N jours : résumé de chaque fichier de séance (id, nom, début, durée, distance, FC moyenne, séance prévue appariée). Pour les allures par fraction, par km ou par minute : outil workout_detail avec l'id.")
     def seances(jours: int = 7) -> str:
         def f():
             _sync()
@@ -81,6 +82,25 @@ def creer(relais: Relais, dest: Path) -> MCPServer:
                 w = json.loads(fichier.read_text())
                 out.append({k: w.get(k) for k in ("id", "name", "start", "end", "duration", "distance", "avgHeartRate", "prevu_id", "prevu_nom")})
             return json.dumps(out, ensure_ascii=False) if out else "aucune séance sur la période"
+        return _texte(f)
+
+    @s.tool(description="Détail d'une séance réalisée (id donné par l'outil seances) : allure et FC par étape du plan apparié (échauffement, chaque fraction et récup, retour au calme, avec la cible), par kilomètre et par minute, FC max, calories. À utiliser pour juger un fractionné.")
+    def workout_detail(id: str) -> str:
+        def f():
+            if not re.fullmatch(r"[A-Za-z0-9-]+", id):
+                return f"id refusé : {id!r} (l'id d'une séance de l'outil seances)"
+            _sync()
+            dossier = dest / "sante" / "seances"
+            fichiers = sorted(dossier.glob(f"*-{id}.json")) if dossier.exists() else []
+            if not fichiers:
+                return f"aucune séance {id}"
+            w = json.loads(fichiers[-1].read_text())
+            plan = w.get("planned_session")
+            if plan is None and w.get("prevu_id"):
+                prevu = dest / "coach" / "prevu.json"
+                prevues = json.loads(prevu.read_text()).get("seances", []) if prevu.exists() else []
+                plan = next((p for p in prevues if p.get("id") == w["prevu_id"]), None)
+            return json.dumps(detail(w, plan), ensure_ascii=False)
         return _texte(f)
 
     @s.tool(description="Planifie une séance qui part sur la montre. sport : course, velo, marche, rando ou natation ; lieu : exterieur ou interieur (tapis, home trainer, piscine). blocs : liste de « 6x effort:180@4:25-4:40 recup:120 » ; une étape est effort: ou recup: suivi d'une durée en secondes ou d'une distance (400m), avec une cible optionnelle : @allure min/km ou @25-30kmh (course et vélo seulement), ou @fc130-150 en battements par minute.")

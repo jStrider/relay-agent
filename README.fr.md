@@ -83,7 +83,9 @@ Claude Desktop (`claude_desktop_config.json`) ou Cursor (`.cursor/mcp.json`) :
 
 La phrase vient de `~/.config/relay/phrase` (mode 600) : ne la mets pas dans ce fichier de configuration, souvent lisible par d'autres. `RELAY_PHRASE` reste pour les conteneurs.
 
-Outils : `etat`, `resume`, `metriques(nom, jours)`, `seances(jours)`, `planifier(id, nom, date, blocs, echauffement_s, retour_calme_s, sport, lieu)`, `retirer(id)`, `rafraichir`, `message(texte, titre)`.
+Outils : `etat`, `resume`, `metriques(nom, jours)`, `seances(jours)`, `workout_detail(id)`, `planifier(id, nom, date, blocs, echauffement_s, retour_calme_s, sport, lieu)`, `retirer(id)`, `rafraichir`, `message(texte, titre)`.
+
+`workout_detail` découpe une séance réalisée par étape du plan apparié (chaque fraction et récupération avec sa cible), par kilomètre et par minute, avec allure et fréquence cardiaque. L'allure vient du tracé GPS de la montre (un point toutes les 5 s) ; une séance importée sans tracé, de Strava par exemple, n'a que la fréquence cardiaque.
 
 ## Développement
 

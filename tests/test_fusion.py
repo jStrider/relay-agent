@@ -43,6 +43,7 @@ def test_appariement_plus_proche():
     s = {"name": "Course", "start": "2026-10-21 18:34:02 +0200"}
     fusion.apparier(s, PREVUES)
     assert (s["prevu_id"], s["prevu_nom"]) == ("2026-10-21-soir", "Frac 6 × 3 min")
+    assert s["planned_session"] == PREVUES[1]  # copie : le plan reste lisible une fois purgé de prevu.json
 
 
 def test_appariement_ignore_marche_et_autre_jour():
